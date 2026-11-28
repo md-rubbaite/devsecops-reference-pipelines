@@ -1,0 +1,18 @@
+# Example policy for `pipeguard vulns SBOM --policy examples/vuln-policy.toml`.
+
+[gate]
+# Lowest severity that fails the build: critical | high | medium | low.
+fail_on = "high"
+# Advisories with no usable severity (no CVSS v3 vector and no database severity) fail closed.
+fail_on_unknown = true
+# true = only fail when a fixed version exists (use while waiting for an upstream fix).
+ignore_unfixed = false
+
+# An accepted risk. `id` may be the OSV id or any alias (CVE-..., GHSA-..., PYSEC-...).
+# After `expires` the finding is active again, so exceptions cannot quietly become permanent.
+[[waivers]]
+id = "CVE-2020-14343"
+package = "pyyaml"
+reason = "Only yaml.safe_load is used; full_load and unsafe_load are banned by a lint rule."
+owner = "platform-team"
+expires = 2027-01-31
