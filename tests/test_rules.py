@@ -22,7 +22,7 @@ def ids(findings) -> list[str]:
 
 def test_insecure_example_triggers_every_rule():
     found = set(ids(scan(load_workflow(ROOT / "examples/insecure/ci.yml"))))
-    assert found == {"PG002", "PG003", "PG004", "PG005", "PG006", "PG007", "PG008", "PG009", "PG010"}
+    assert found == {"PG002", "PG003", "PG004", "PG005", "PG006", "PG007", "PG008", "PG009", "PG010", "PG011"}
 
 
 def test_hardened_example_has_no_errors_or_warnings(tmp_path):
@@ -202,3 +202,45 @@ def test_findings_point_at_the_right_line():
     pg007 = next(f for f in findings if f.rule.id == "PG007")
     line = (ROOT / "examples/insecure/ci.yml").read_text().splitlines()[pg007.line - 1]
     assert "curl" in line
+
+
+def test_oidc_permission_at_workflow_level(tmp_path):
+    findings = scan(
+        wf(
+            """
+        on: push
+        permissions:
+          contents: read
+          id-token: write
+        jobs:
+          a:
+            runs-on: ubuntu-latest
+            steps:
+              - run: echo hi
+        """,
+            tmp_path,
+        )
+    )
+    assert ids(findings) == ["PG011"]
+    assert findings[0].line == 5
+
+
+def test_oidc_permission_on_one_job_is_fine(tmp_path):
+    findings = scan(
+        wf(
+            """
+        on: push
+        permissions:
+          contents: read
+        jobs:
+          sign:
+            runs-on: ubuntu-latest
+            permissions:
+              id-token: write
+            steps:
+              - run: echo hi
+        """,
+            tmp_path,
+        )
+    )
+    assert ids(findings) == []
