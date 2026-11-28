@@ -74,7 +74,14 @@ PG010 = Rule(
     "Run untrusted pull requests on ephemeral GitHub-hosted runners.",
 )
 
-ALL_RULES = [PG001, PG002, PG003, PG004, PG005, PG006, PG007, PG008, PG009, PG010]
+PG011 = Rule(
+    "PG011",
+    "OIDC token permission granted to the whole workflow",
+    Severity.WARNING,
+    "Grant `id-token: write` only on the job that signs or deploys, not at the top level.",
+)
+
+ALL_RULES = [PG001, PG002, PG003, PG004, PG005, PG006, PG007, PG008, PG009, PG010, PG011]
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
 BRANCHES = {"main", "master", "develop", "dev", "trunk", "HEAD"}
@@ -110,6 +117,14 @@ def check_permissions(wf: Workflow) -> Iterator[Finding]:
     ]:
         if scope == "write-all":
             yield Finding(PG002, wf.path, wf.line_of("write-all"), f"{where} grants write-all.")
+    top = wf.data.get("permissions")
+    if isinstance(top, dict) and str(top.get("id-token", "")).lower() == "write":
+        yield Finding(
+            PG011,
+            wf.path,
+            wf.line_of("id-token"),
+            "Every job can mint an OIDC token, so any step in any job can sign or authenticate as this workflow.",
+        )
 
 
 def check_pinning(wf: Workflow) -> Iterator[Finding]:
