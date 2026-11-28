@@ -1,3 +1,3 @@
-"""pipeguard: static security checks for GitHub Actions workflows."""
+"""pipeguard: CI/CD supply-chain checks (workflow rules, CycloneDX SBOMs, OSV vulnerability gate)."""
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"

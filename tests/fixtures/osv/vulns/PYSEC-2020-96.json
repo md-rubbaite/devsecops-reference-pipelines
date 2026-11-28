@@ -1,0 +1,29 @@
+{
+  "id": "PYSEC-2020-96",
+  "modified": "2026-05-04T08:57:14.897560893Z",
+  "aliases": [
+    "CVE-2020-1747",
+    "GHSA-6757-jp84-gxfx"
+  ],
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "PyPI",
+        "name": "pyyaml"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "5.1"
+            },
+            {
+              "fixed": "5.3.1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

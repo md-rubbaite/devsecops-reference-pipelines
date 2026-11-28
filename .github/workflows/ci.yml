@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python: ["3.11", "3.12", "3.13"]
+        python: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,3 +49,43 @@ jobs:
         with:
           sarif_file: pipeguard.sarif
           category: pipeguard
+
+  # Supply chain: SBOM of the built wheel in a clean environment, then the OSV gate. Fails closed if
+  # OSV cannot be reached. On main, results go to code scanning and the SBOM is kept as an artifact.
+  supply-chain:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build the wheel
+        run: |
+          python -m pip install build==1.6.1
+          python -m build --wheel
+      - name: SBOM of the wheel in a clean environment
+        run: |
+          python -m venv /tmp/sbom-env
+          /tmp/sbom-env/bin/pip install dist/*.whl
+          /tmp/sbom-env/bin/pipeguard sbom --name pipeguard --version 0.0.0-ci --output pipeguard.cdx.json
+      - name: Vulnerability gate (OSV)
+        run: >
+          /tmp/sbom-env/bin/pipeguard vulns pipeguard.cdx.json --policy .github/vuln-policy.toml
+          --format sarif --output vulns.sarif --location pyproject.toml
+      - name: Publish vulnerability findings to code scanning
+        if: always() && github.event_name == 'push'
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          sarif_file: vulns.sarif
+          category: pipeguard-vulns
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: sbom
+          path: pipeguard.cdx.json

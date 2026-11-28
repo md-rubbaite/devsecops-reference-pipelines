@@ -1,0 +1,29 @@
+{
+  "id": "PYSEC-2021-142",
+  "modified": "2023-11-08T04:02:26.414885Z",
+  "aliases": [
+    "CVE-2020-14343",
+    "GHSA-8q59-q68h-6hv4"
+  ],
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "PyPI",
+        "name": "pyyaml"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "5.4"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

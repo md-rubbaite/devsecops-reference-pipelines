@@ -1,0 +1,6 @@
+# Vulnerability gate for this repository's own release (see docs/adr/0002). Waivers need a reason,
+# an owner and an expiry date; none are in force.
+[gate]
+fail_on = "high"
+fail_on_unknown = true
+ignore_unfixed = false
