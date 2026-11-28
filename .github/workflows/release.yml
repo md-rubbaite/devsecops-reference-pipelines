@@ -99,14 +99,18 @@ jobs:
               --signer-workflow "$REPO/.github/workflows/release.yml"
             gh attestation verify "$f" --repo "$REPO" --predicate-type https://cyclonedx.org/bom
           done
-      - name: Create the GitHub Release
+      - name: Publish the files to the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" dist/*.whl dist/*.tar.gz dist/pipeguard.cdx.json \
-            --repo "$REPO" --verify-tag --title "$TAG" --notes-file - <<'NOTES'
-          See CHANGELOG.md for what changed. Every file is covered by a signed SLSA build provenance
-          attestation and a CycloneDX SBOM attestation; docs/verify-a-release.md shows how to check them.
-          NOTES
+          files=(dist/*.whl dist/*.tar.gz dist/pipeguard.cdx.json)
+          # The tag may come from a release a maintainer published in the web UI; then attach the
+          # verified files to it. Otherwise create the release here.
+          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --repo "$REPO" --clobber
+          else
+            gh release create "$TAG" "${files[@]}" --repo "$REPO" --verify-tag --title "$TAG" \
+              --notes "See CHANGELOG.md. Every file has signed SLSA build provenance and a CycloneDX SBOM attestation; docs/verify-a-release.md shows how to check them."
+          fi
