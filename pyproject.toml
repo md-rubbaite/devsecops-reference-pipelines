@@ -14,7 +14,7 @@ authors = [{ name = "Rubbaite T. Hassain" }]
 dependencies = ["PyYAML>=6.0.4"]
 
 [project.optional-dependencies]
-dev = ["pytest>=9.2.0", "ruff>=0.17.6", "cyclonedx-python-lib[json-validation]>=11.13.0"]
+dev = ["pytest>=9.2.0", "ruff>=0.17.6", "cyclonedx-python-lib[json-validation]>=11.14.0"]
 
 [project.scripts]
 pipeguard = "pipeguard.cli:main"
